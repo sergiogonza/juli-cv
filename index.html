@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Julián Sierra Salamanca — Hoja de vida (Quantum Parallax)</title>
+  <meta name="description" content="Hoja de vida interactiva de Julián Sierra Salamanca con parallax, GSAP ScrollTrigger y Three.js (estética física cuántica)." />
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#021029; /* azul oscuro profundo */
+      --card:#062034;
+      --accent:#44ffd6;
+      --accent-2:#6b7bff;
+      --muted:rgba(230,238,246,0.75);
+      --glass: rgba(255,255,255,0.03);
+      --white: #ffffff;
+      --glass-strong: rgba(255,255,255,0.06);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body,#app{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(107,123,255,0.05), transparent 10%),
+                  radial-gradient(800px 400px at 90% 80%, rgba(68,255,214,0.03), transparent 8%),
+                  linear-gradient(180deg,var(--bg), #00101a 140%);
+      color:var(--white);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-x:hidden;
+    }
+
+    /* Layout */
+    .container{max-width:1100px;margin:0 auto;padding:36px 20px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:16px}
+    .logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:800;color:#001219}
+    .name small{display:block;color:var(--muted);font-weight:500}
+    h1{font-size:22px;margin:0}
+
+    nav a{color:var(--muted);text-decoration:none;margin-left:16px;font-size:14px}
+
+    /* Sections */
+    section{padding:96px 0;position:relative}
+    .hero{min-height:88vh;display:flex;align-items:center}
+    .hero-grid{display:grid;grid-template-columns:1fr 460px;gap:36px;align-items:center}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:28px;border-radius:14px;box-shadow:0 8px 40px rgba(0,0,0,0.6);backdrop-filter: blur(6px)}
+
+    /* Three viewport */
+    .three-viewport{position:relative;width:100%;height:480px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.04)}
+
+    /* Parallax layers */
+    .parallax-layer{position:absolute;inset:0;pointer-events:none}
+    .grid-dots{background-image:radial-gradient(circle, rgba(255,255,255,0.04) 0.6px, transparent 0.8px);background-size:26px 26px;opacity:0.06}
+
+    /* Content styles */
+    .lead{color:var(--muted);margin:8px 0 14px}
+    .meta{display:flex;flex-direction:column;gap:6px}
+    .contact{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+    .section-title{font-size:18px;margin:0 0 12px}
+    .row{display:flex;gap:18px}
+    .col{flex:1}
+
+    /* Tags */
+    .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .tag{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:6px 10px;border-radius:999px;font-size:13px;color:var(--muted)}
+
+    /* Buttons */
+    .btn{appearance:none;border:none;padding:10px 14px;border-radius:12px;font-weight:600;cursor:pointer;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#001219;box-shadow:0 6px 18px rgba(43,58,82,0.6);transform:translateZ(0);}
+    .btn:active{transform:translateY(1px) scale(0.997)}
+
+    /* Quantum button effect wrapper */
+    .quantum-btn{position:relative;overflow:hidden}
+    .quantum-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,50%), rgba(68,255,214,0.18), transparent 18%);opacity:0;transition:opacity .4s ease}
+
+    /* CV text */
+    .cv-text{white-space:pre-wrap;color:var(--muted);line-height:1.5}
+
+    footer{padding:40px 0;text-align:center;color:var(--muted)}
+
+    @media (max-width:980px){
+      .hero-grid{grid-template-columns:1fr}
+      .three-viewport{height:360px}
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="parallax-layer grid-dots" aria-hidden></div>
+
+    <div class="container">
+      <header>
+        <div class="brand">
+          <div class="logo">JS</div>
+          <div class="name">
+            <h1>Julián Sierra Salamanca</h1>
+            <small>Estudiante de maestría en matemáticas aplicadas · Ingeniero físico</small>
+          </div>
+        </div>
+        <nav>
+          <a href="#about">Sobre mí</a>
+          <a href="#experience">Experiencia</a>
+          <a href="#projects">Proyectos</a>
+        </nav>
+      </header>
+
+      <main>
+        <!-- HERO -->
+        <section class="hero" id="top">
+          <div class="hero-grid">
+            <div class="card" id="introCard">
+              <h2 style="margin-top:0">Perfil profesional</h2>
+              <p class="lead">Estudiante de maestría en matemáticas aplicadas e ingeniero físico con enfoque en análisis estadístico, visualización de datos, machine learning y deep-learning. Experiencia en modelado físico y programación en Python, Matlab y herramientas de visualización como Power BI.</p>
+
+              <div class="meta">
+                <div class="contact">
+                  <span>✉️ julianssvr@gmail.com</span>
+                  <span>📱 317-640-6113</span>
+                  <span>🔗 <a href="https://github.com/Emmaquantum" target="_blank" style="color:var(--muted)">github.com/Emmaquantum</a></span>
+                </div>
+                <div class="tags">
+                  <span class="tag">Python</span>
+                  <span class="tag">Matlab</span>
+                  <span class="tag">Machine Learning</span>
+                  <span class="tag">Visualización</span>
+                  <span class="tag">WebGL / Three.js</span>
+                </div>
+              </div>
+
+              <div style="margin-top:18px;display:flex;gap:12px">
+                <div class="quantum-btn" id="downloadWrap" style="flex-shrink:0">
+                  <button id="downloadBtn" class="btn">Descargar CV (PDF)</button>
+                  <div class="quantum-glow" id="downloadGlow"></div>
+                </div>
+                <button id="contactBtn" class="btn">Contactar</button>
+              </div>
+
+            </div>
+
+            <div class="card">
+              <div class="three-viewport" id="threeWrap">
+                <canvas id="threeCanvas"></canvas>
+                <div id="threeOverlay" style="position:absolute;inset:0;pointer-events:none"></div>
+              </div>
+              <p style="margin-top:12px;color:var(--muted);font-size:13px">Interacciones guiadas por scroll: morphing 3D, fractal mandelbrot y efectos cuánticos.</p>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section id="about">
+          <div class="card">
+            <h3 class="section-title">Formación académica</h3>
+            <div class="row">
+              <div class="col">
+                <h4>Estudiante de maestría en matemáticas aplicadas</h4>
+                <p class="cv-text">Universidad Nacional de Colombia.
+Febrero, 2025 - Actualmente.</p>
+
+                <h4>Profesional en ingeniería física</h4>
+                <p class="cv-text">Universidad Nacional de Colombia.
+Junio, 2015 - Noviembre, 2022.</p>
+              </div>
+              <div class="col">
+                <h4>Habilidades</h4>
+                <div class="tags" style="margin-top:6px">
+                  <span class="tag">Python</span>
+                  <span class="tag">Julia</span>
+                  <span class="tag">R</span>
+                  <span class="tag">Matlab</span>
+                  <span class="tag">SQL</span>
+                </div>
+                <h4 style="margin-top:14px">Visualización</h4>
+                <div class="tags">
+                  <span class="tag">Power BI</span>
+                  <span class="tag">Matplotlib</span>
+                  <span class="tag">Seaborn</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- EXPERIENCE -->
+        <section id="experience">
+          <div class="card">
+            <h3 class="section-title">Experiencia laboral</h3>
+
+            <h4>Ingeniero auxiliar - calculista hidráulico</h4>
+            <p class="cv-text"><strong>Cesva S.A.S.</strong>
+Septiembre, 2023 - Marzo, 2024.
+Logros:
+• Realicé el diseño y simulación de sistemas de acueducto, alcantarillado y drenaje pluvial, asegurando la eficiencia hidráulica y el cumplimiento normativo.
+• Elaboré planos técnicos y memorias de cálculo detalladas que sustentaron con éxito la aprobación de proyectos hidráulicos en entornos urbanos.
+• Apliqué herramientas de simulación como EPANET, Python y MATLAB para modelar redes complejas, mejorando la precisión y reduciendo el tiempo de diseño.</p>
+
+            <h4>Asesor comercial técnico</h4>
+            <p class="cv-text"><strong>Techno Skills Engineering Services S.A.S.</strong>
+Septiembre, 2022 - Abril, 2023.
+Logros:
+• Brindé asesoría técnica efectiva a clientes y equipos científicos, resolviendo problemas operativos y mejorando la usabilidad de los equipos comercializados.
+• Elaboré cotizaciones técnico-comerciales alineadas con requerimientos específicos, lo que contribuyó a incrementar la tasa de cierre de ventas.
+• Impulsé la venta consultiva mediante presentaciones técnicas dirigidas a stakeholders, traduciendo las capacidades tecnológicas en valor agregado para el cliente.</p>
+
+            <h4>Docente de Matemáticas y Física (varias organizaciones)</h4>
+            <p class="cv-text">Ingenious S.A.S., Deming S.A.S. y Multipruebas S.A.S.
+Julio, 2021 - Actualmente.
+Logros:
+• Formé a más de 150 estudiantes de diversos niveles en matemáticas y física, adaptando metodologías según su nivel y necesidades.
+• Preparé exitosamente a estudiantes para las pruebas Saber 11 y el examen de admisión de la Universidad Nacional.</p>
+
+            <h4>Docente de Matemáticas y Física</h4>
+            <p class="cv-text"><strong>Limca S.A.S.</strong>
+Abril, 2024 - Noviembre, 2024.
+Logros:
+• Implementé estrategias didácticas activas, mejorando la participación y comprensión en aulas con diversos niveles académicos.
+• Acompañé procesos de formación integral como director de grupo, fortaleciendo la convivencia escolar y el acompañamiento socioemocional.</p>
+
+          </div>
+        </section>
+
+        <!-- ACADEMIC RESEARCH -->
+        <section id="projects">
+          <div class="card">
+            <h3 class="section-title">Experiencia académica & proyectos</h3>
+            <h4>Investigador académico — Proyecto de antorcha de plasma (MinCiencias)</h4>
+            <p class="cv-text">Septiembre, 2023.
+• Realicé una revisión sistemática del estado del arte en literatura científica y técnica.
+• Desarrollé un análisis de viabilidad técnica para la puesta en marcha de una antorcha de combustión, definiendo requerimientos de ejecución y condiciones óptimas de operación.</p>
+
+            <h4>Cursos y seminarios</h4>
+            <p class="cv-text">• Curso: "Ciencia de datos" — Coursera / Universidad de los Andes (En desarrollo).
+• Curso: "Machine Learning" — Coursera / DeepLearning.AI — Mayo, 2023.</p>
+
+            <h4>Idiomas</h4>
+            <p class="cv-text">Español: Nativo · Inglés: Intermedio (B1–B2)</p>
+
+          </div>
+        </section>
+
+      </main>
+
+      <footer>
+        <p>Hoja de vida interactiva · Diseño: estilo física cuántica · Julián Sierra Salamanca</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
+  <script src="https://unpkg.com/three@0.152.2/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Entrance micro animations
+    gsap.from('#introCard',{y:36,opacity:0,duration:1.0,ease:'power3.out'});
+
+    // Reveal sections
+    document.querySelectorAll('section').forEach((sec)=>{
+      gsap.from(sec.querySelectorAll('.card, .section-title, .col, h4'),{
+        y:40,opacity:0,duration:0.9,stagger:0.06,scrollTrigger:{trigger:sec,start:'top 85%'}
+      });
+    });
+
+    // Quantum-like floating for header logo
+    gsap.to('.logo',{y:-6,repeat:-1,yoyo:true,ease:'sine.inOut',duration:3});
+
+    // Parallax subtle background movement
+    gsap.to('.grid-dots',{y:-160,opacity:0.03,scrollTrigger:{trigger:document.body,start:'top top',end:'bottom top',scrub:0.8}});
+
+    // Button quantum interaction: mousemove creates glow following cursor
+    const downloadWrap = document.getElementById('downloadWrap');
+    const glow = document.getElementById('downloadGlow');
+    downloadWrap.addEventListener('mousemove', (e)=>{
+      const r = downloadWrap.getBoundingClientRect();
+      const x = ((e.clientX - r.left)/r.width)*100;
+      const y = ((e.clientY - r.top)/r.height)*100;
+      glow.style.setProperty('--x', x + '%');
+      glow.style.setProperty('--y', y + '%');
+      glow.style.opacity = 1;
+    });
+    downloadWrap.addEventListener('mouseleave', ()=>{glow.style.opacity = 0});
+
+    // Pulsing quantum particles on hover using GSAP (subtle)
+    downloadWrap.addEventListener('mouseenter', ()=>{
+      gsap.fromTo(downloadWrap,{scale:1},{scale:1.02,duration:0.6,repeat:1,yoyo:true,ease:'power1.inOut'});
+    });
+
+    // Contact button with a short physics-like bounce
+    document.getElementById('contactBtn').addEventListener('click', ()=>{
+      gsap.fromTo('#contactBtn',{y:-6},{y:0,duration:0.8,ease:'bounce.out'});
+      alert('Email: julianssvr@gmail.com — Tel: 317-640-6113');
+    });
+
+    // ---------- Three.js scene (morphing object + mandelbrot plane) ----------
+    const canvas = document.getElementById('threeCanvas');
+    const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+    function resizeRenderer(){
+      const wrap = document.getElementById('threeWrap');
+      const w = wrap.clientWidth; const h = wrap.clientHeight;
+      renderer.setSize(w,h);
+      camera.aspect = w/h; camera.updateProjectionMatrix();
+    }
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45,1,0.1,100);
+    camera.position.set(0,0,3.6);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableRotate = false; controls.enableZoom = false; controls.enablePan = false;
+
+    const amb = new THREE.AmbientLight(0xffffff, 0.6); scene.add(amb);
+    const dir = new THREE.DirectionalLight(0xffffff, 0.8); dir.position.set(5,5,5); scene.add(dir);
+
+    // Morphing icosahedron
+    const geo = new THREE.IcosahedronGeometry(1,4);
+    const mat = new THREE.MeshStandardMaterial({color:0x44ffd6,metalness:0.15,roughness:0.35,emissive:0x002428});
+    const mesh = new THREE.Mesh(geo,mat); scene.add(mesh);
+    const basePos = new Float32Array(geo.attributes.position.array);
+
+    // Mandelbrot shader plane behind
+    const mandelUniforms = {u_time:{value:0}, u_zoom:{value:1.8}, u_offset:{value:new THREE.Vector2(-0.5,0)}, u_aspect:{value:1}};
+    const mandelFS = `precision highp float; varying vec2 vUv; uniform float u_time; uniform float u_zoom; uniform vec2 u_offset; uniform float u_aspect; vec3 palette(float t){return vec3(0.5+0.5*cos(6.2831*(t+vec3(0.0,0.33,0.67))));}void main(){vec2 uv=vUv-0.5;uv.x *= u_aspect; vec2 c = uv*u_zoom + u_offset; vec2 z = c; int it=0; int maxI=120; for(int i=0;i<120;i++){float x = (z.x*z.x - z.y*z.y) + c.x; float y = (2.0*z.x*z.y) + c.y; z = vec2(x,y); if(dot(z,z) > 16.0){it=i; break;}} float t = float(it)/float(maxI); vec3 col = palette(t); gl_FragColor = vec4(col,1.0);} `;
+    const mandelVS = `varying vec2 vUv; void main(){vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);}`;
+    const mandelMat = new THREE.ShaderMaterial({uniforms:mandelUniforms,vertexShader:mandelVS,fragmentShader:mandelFS});
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(4,2.4,1,1), mandelMat); plane.position.set(0,0,-1.6); scene.add(plane);
+
+    // Resize
+    window.addEventListener('resize', ()=>{resizeRenderer(); mandelUniforms.u_aspect.value = renderer.domElement.width/renderer.domElement.height});
+    resizeRenderer(); mandelUniforms.u_aspect.value = renderer.domElement.width/renderer.domElement.height;
+
+    const clock = new THREE.Clock();
+    function animate(){
+      const t = clock.getElapsedTime(); mandelUniforms.u_time.value = t;
+      // displacement
+      const pos = geo.attributes.position; for(let i=0;i<pos.count;i++){const ix=i*3; const bx=basePos[ix], by=basePos[ix+1], bz=basePos[ix+2]; const n = 0.03 * Math.sin(t*1.5 + bx*3.5 + by*2.2); pos.array[ix] = bx + n*(0.6 - Math.abs(by)); pos.array[ix+1] = by + n*(0.6 - Math.abs(bx)); pos.array[ix+2] = bz + n*0.6;} pos.needsUpdate = true;
+      mesh.rotation.y += 0.006; mesh.rotation.x = Math.sin(t*0.35)*0.14;
+      renderer.render(scene,camera); requestAnimationFrame(animate);
+    }
+    animate();
+
+    // ScrollTrigger pin and animations
+    ScrollTrigger.create({trigger:'#threeWrap', start:'top top', end:'+=600', pin:'#threeWrap', scrub:0.8});
+    gsap.to(mandelUniforms.u_zoom,{value:0.5, ease:'expo.inOut', scrollTrigger:{trigger:'#threeWrap', start:'top top', end:'bottom top', scrub:1}});
+    gsap.to(mandelUniforms.u_offset.value,{x:-0.75,y:0.02, ease:'power2.inOut', scrollTrigger:{trigger:'#threeWrap', start:'top top', end:'bottom top', scrub:1}});
+    ScrollTrigger.create({trigger:'#projects', start:'top 60%', onEnter:()=>{gsap.to(mesh.scale,{x:1.25,y:1.25,z:1.25,duration:1.2,ease:'elastic.out(1,0.5)'}); gsap.to(mesh.material.color,{r:0.42,g:1.0,b:0.84,duration:1.2});}, onLeaveBack:()=>{gsap.to(mesh.scale,{x:1,y:1,z:1,duration:0.6}); gsap.to(mesh.material.color,{r:0.26,g:0.69,b:0.59,duration:0.6});}});
+
+    // Simple PDF placeholder
+    document.getElementById('downloadBtn').addEventListener('click', ()=>{alert('Para generar PDF: integrar html2pdf o conectar backend. Puedo añadir exportador si quieres.');});
+
+    // Accessibility: keyboard focus styles for buttons
+    document.querySelectorAll('.btn').forEach(b=>{b.addEventListener('focus', ()=>gsap.to(b,{boxShadow:'0 10px 30px rgba(68,255,214,0.08)',duration:0.3})); b.addEventListener('blur', ()=>gsap.to(b,{boxShadow:'0 6px 18px rgba(43,58,82,0.6)',duration:0.3}));});
+
+  </script>
+</body>
+</html>
